@@ -1,5 +1,7 @@
 package main
 
+// TODO: Enable/Disable mods using os.Rename, applying rename rule in revers
+// TODO: Configuration library path
 import (
 	"fmt"
 	"log"
@@ -11,6 +13,17 @@ import (
 var library = "/media/peteru/games/SteamLibrary/"
 
 func main() {
+	sortDir()
+}
+
+// findDir handles finding the users addons file path
+func findDir() string {
+	path := filepath.Join(library, "steamapps", "common", "Deadlock", "game", "citadel", "addons")
+	return path
+}
+
+// sortDir lists the mods in the addons folder and reports whether each is enabled
+func sortDir() {
 	entries, err := os.ReadDir(findDir())
 	if err != nil {
 		log.Fatal(err)
@@ -24,9 +37,4 @@ func main() {
 			}
 		}
 	}
-}
-
-func findDir() string {
-	path := filepath.Join(library, "steamapps", "common", "Deadlock", "game", "citadel", "addons")
-	return path
 }
