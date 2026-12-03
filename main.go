@@ -5,6 +5,7 @@ import (
 	"log"
 	"os"
 	"path/filepath"
+	"strings"
 )
 
 var library = "/media/peteru/games/SteamLibrary/"
@@ -15,7 +16,13 @@ func main() {
 		log.Fatal(err)
 	}
 	for _, entry := range entries {
-		fmt.Println(entry.Name(), entry.IsDir())
+		if strings.HasPrefix(entry.Name(), "pak") {
+			fmt.Printf("%s: Is enabled\n", entry.Name())
+		} else {
+			if strings.HasSuffix(entry.Name(), "vpk") {
+				fmt.Printf("%s: Is not enabled\n", entry.Name())
+			}
+		}
 	}
 }
 
