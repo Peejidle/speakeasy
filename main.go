@@ -22,12 +22,17 @@ func findDir() string {
 	return path
 }
 
-// sortDir lists the mods in the addons folder and reports whether each is enabled
-func sortDir() {
+func readDir() []os.DirEntry {
 	entries, err := os.ReadDir(findDir())
 	if err != nil {
 		log.Fatal(err)
 	}
+	return entries
+}
+
+// sortDir lists the mods in the addons folder and reports whether each is enabled
+func sortDir() {
+	entries := readDir()
 	for _, entry := range entries {
 		if strings.HasPrefix(entry.Name(), "pak") {
 			fmt.Printf("%s: Is enabled\n", entry.Name())
@@ -38,3 +43,7 @@ func sortDir() {
 		}
 	}
 }
+
+// // togMod handles toggling a mod on or off
+// func togMod() {
+// }
