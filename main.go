@@ -4,9 +4,9 @@ package main
 // TODO: Configuration library path
 // TODO: One function that loops once and retunrs structured info about every mod and prints that list for togMod to then read the slot numbers directly
 import (
+	"errors"
 	"flag"
 	"fmt"
-	"log"
 	"os"
 	"path/filepath"
 	"slices"
@@ -19,9 +19,14 @@ var library = "/media/peteru/games/SteamLibrary/"
 func main() {
 	modName := flag.String("m", "", "A mods name")
 	flag.Parse()
-	sortDir()
-	takenSlots()
-	togMod(*modName)
+	if err := sortDir(); err != nil {
+		fmt.Fprintln(os.Stderr, "error:", err)
+		os.Exit(1)
+	}
+	if err := togMod(*modName); err != nil {
+		fmt.Fprintln(os.Stderr, "error:", err)
+		os.Exit(1)
+	}
 }
 
 // findDir handles finding the users addons file path
@@ -31,17 +36,20 @@ func findDir() string {
 }
 
 // readDir calles findDir to read its contents and assigns those contents to entries
-func readDir() []os.DirEntry {
+func readDir() ([]os.DirEntry, error) {
 	entries, err := os.ReadDir(findDir())
 	if err != nil {
-		log.Fatal(err)
+		return nil, fmt.Errorf("reading addons folder: %w", err)
 	}
-	return entries
+	return entries, nil
 }
 
 // sortDir lists the mods in the addons folder and reports whether each is enabled
-func sortDir() {
-	entries := readDir()
+func sortDir() error {
+	entries, err := readDir()
+	if err != nil {
+		return fmt.Errorf("listing mods: %w", err)
+	}
 	for _, entry := range entries {
 		if strings.HasPrefix(entry.Name(), "pak") {
 			fmt.Printf("%s: Is enabled\n", entry.Name())
@@ -51,11 +59,15 @@ func sortDir() {
 			}
 		}
 	}
+	return nil
 }
 
 // takenSlots checks mod list for used slots and passess that slice to togMod
-func takenSlots() []int {
-	entries := readDir()
+func takenSlots() ([]int, error) {
+	entries, err := readDir()
+	if err != nil {
+		return nil, fmt.Errorf("finding taken slots: %w", err)
+	}
 
 	var pakNums []int
 
@@ -71,12 +83,18 @@ func takenSlots() []int {
 			pakNums = append(pakNums, i)
 		}
 	}
-	return pakNums
+	return pakNums, nil
 }
 
-// togMod loops over the taken slots and finds the first one that is free and forms the new string and changes the file name and apply it to enable the mod
+// togMod renames selected mod into the next free slot. Returns an error when modName is empty.
 func togMod(modName string) error {
-	taken := takenSlots()
+	if modName == "" {
+		return errors.New("-m mod flag cannot be empty, please specify a mod to edit")
+	}
+	taken, err := takenSlots()
+	if err != nil {
+		return err
+	}
 	i := 1
 	for ; slices.Contains(taken, i); i++ {
 	}
@@ -88,10 +106,10 @@ func togMod(modName string) error {
 	oldPath := filepath.Join(findDir(), modName)
 	newPath := filepath.Join(findDir(), newName)
 
-	err := os.Rename(oldPath, newPath)
+	err = os.Rename(oldPath, newPath)
 	if err != nil {
-		fmt.Println("Error changing file name")
+		return fmt.Errorf("enabling mod: %w", err)
 	}
 
-	return err
+	return nil
 }
