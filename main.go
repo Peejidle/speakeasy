@@ -4,6 +4,7 @@ package main
 // TODO: Configuration library path
 // TODO: One function that loops once and retunrs structured info about every mod and prints that list for togMod to then read the slot numbers directly
 import (
+	"flag"
 	"fmt"
 	"log"
 	"os"
@@ -16,9 +17,11 @@ import (
 var library = "/media/peteru/games/SteamLibrary/"
 
 func main() {
+	modName := flag.String("m", "", "A mods name")
+	flag.Parse()
 	sortDir()
 	takenSlots()
-	togMod()
+	togMod(*modName)
 }
 
 // findDir handles finding the users addons file path
@@ -71,12 +74,15 @@ func takenSlots() []int {
 	return pakNums
 }
 
-// togMod loops over the taken slots and finds the first one that is free
-func togMod() {
+// togMod loops over the taken slots and finds the first one that is free and forms the new string
+func togMod(modName string) string {
 	taken := takenSlots()
 	i := 1
-
 	for ; slices.Contains(taken, i); i++ {
 	}
 	fmt.Println(i)
+
+	newName := fmt.Sprintf("pak%02d_dir.vpk", i)
+	fmt.Println(newName)
+	return newName
 }
