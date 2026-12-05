@@ -74,8 +74,8 @@ func takenSlots() []int {
 	return pakNums
 }
 
-// togMod loops over the taken slots and finds the first one that is free and forms the new string
-func togMod(modName string) string {
+// togMod loops over the taken slots and finds the first one that is free and forms the new string and changes the file name and apply it to enable the mod
+func togMod(modName string) error {
 	taken := takenSlots()
 	i := 1
 	for ; slices.Contains(taken, i); i++ {
@@ -84,5 +84,14 @@ func togMod(modName string) string {
 
 	newName := fmt.Sprintf("pak%02d_dir.vpk", i)
 	fmt.Println(newName)
-	return newName
+
+	oldPath := filepath.Join(findDir(), modName)
+	newPath := filepath.Join(findDir(), newName)
+
+	err := os.Rename(oldPath, newPath)
+	if err != nil {
+		fmt.Println("Error changing file name")
+	}
+
+	return err
 }
