@@ -8,6 +8,7 @@ import (
 	"log"
 	"os"
 	"path/filepath"
+	"slices"
 	"strconv"
 	"strings"
 )
@@ -16,6 +17,8 @@ var library = "/media/peteru/games/SteamLibrary/"
 
 func main() {
 	sortDir()
+	takenSlots()
+	togMod()
 }
 
 // findDir handles finding the users addons file path
@@ -66,4 +69,14 @@ func takenSlots() []int {
 		}
 	}
 	return pakNums
+}
+
+// togMod loops over the taken slots and finds the first one that is free
+func togMod() {
+	taken := takenSlots()
+	i := 1
+
+	for ; slices.Contains(taken, i); i++ {
+	}
+	fmt.Println(i)
 }
