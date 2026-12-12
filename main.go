@@ -4,6 +4,7 @@ package main
 // TODO: Configuration library path
 // TODO: One function that loops once and retunrs structured info about every mod and prints that list for togMod to then read the slot numbers directly
 import (
+	"encoding/json"
 	"errors"
 	"flag"
 	"fmt"
@@ -16,9 +17,17 @@ import (
 
 var library = "/media/peteru/games/SteamLibrary/"
 
+type Mod struct {
+	SlotNum      int
+	OriginalName string
+	ModID        int
+}
+
 func main() {
+	fmt.Println(loadMods())
 	modName := flag.String("m", "", "A mods name")
 	flag.Parse()
+
 	if err := sortDir(); err != nil {
 		fmt.Fprintln(os.Stderr, "error:", err)
 		os.Exit(1)
@@ -112,4 +121,23 @@ func togMod(modName string) error {
 	}
 
 	return nil
+}
+
+// loadMods checks if .speakeasy.json exists and unmarshals it if it does and returns that
+func loadMods() ([]Mod, error) {
+	path := filepath.Join(findDir(), ".speakeasy.json")
+
+	data, err := os.ReadFile(path)
+	if errors.Is(err, os.ErrNotExist) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, fmt.Errorf("reading file path: %w", err)
+	}
+
+	var result []Mod
+	if err = json.Unmarshal(data, &result); err != nil {
+		return result, fmt.Errorf("unmarshaling data: %w", err)
+	}
+	return result, nil
 }
